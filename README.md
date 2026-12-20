@@ -15,7 +15,7 @@ The client creates a virtual TUN network interface and forwards all IP traffic t
 [ App on Client ] <- [ TUN ] <- [ decrypt (AES-GCM) ] <- [ UDP ] <- [ encrypt ] <- [ TUN ] <- [ Server NAT ] <- Internet
 ```
 
-Each encrypted packet format: `[IV(12)][ciphertext][tag(16)]`
+Each encrypted packet format: `[IV(12)][tag(16)][ciphertext]`
 
 The client runs two threads:
 - **TX thread** — polls the TUN device, encrypts outgoing packets, sends via UDP
@@ -72,23 +72,27 @@ All configuration is done via environment variables:
 | `TUN_MTU`      | MTU size, max 1444                   |
 | `REMOTE_IP`    | Server IP address                    |
 | `REMOTE_PORT`  | Server UDP port                      |
-| `KEYS_FILE`    | Path to file with AES-128 key in base64 |
+| `KEYS_FILE`    | Path to file with the shared passphrase |
 
 ### Keys File
 
-The keys file must contain the AES-128 key on the first line, base64-encoded:
+The keys file must contain the shared passphrase on the first line. The AES-128
+key is derived from it as `SHA256(passphrase)[0:16]`, matching the `tundriver`
+server, so the same string is used on both sides:
 
 ```
-<base64-encoded-16-byte-key>
+<passphrase>
 ```
 
-Generate with OpenSSL:
+For example:
 
 ```bash
-openssl rand -base64 16 > /etc/tunnel/keys
+echo 'mysecretkey' > /etc/tunnel/keys
+chmod 0600 /etc/tunnel/keys
 ```
 
-Use the same key on the client and the server.
+Use the same passphrase on the client and the server (`options tnet key=...`
+in `tnet.conf`).
 
 ## Usage
 
