@@ -5,9 +5,9 @@ LDFLAGS   := -lcrypto -pthread
 PREFIX    ?= /usr
 DESTDIR   ?=
 
-TARGET_CLIENT := client/tun
+TARGET_CLIENT := tunnel
 
-DIRS := client crypt log poll socket tun utils
+DIRS := crypt log poll socket tun utils
 
 COMMON_OBJ := \
 	crypt/aes/impl.o \
@@ -17,7 +17,7 @@ COMMON_OBJ := \
 	tun/tun.o \
 	utils/utils.o
 
-CLIENT_OBJ := client/client.o $(COMMON_OBJ)
+CLIENT_OBJ := main.o $(COMMON_OBJ)
 
 DEPFLAGS = -MMD -MP
 COMPILE  = $(CXX) $(DEPFLAGS) $(CXXFLAGS) -c $< -o $@
@@ -42,6 +42,9 @@ client: $(TARGET_CLIENT)
 $(TARGET_CLIENT): $(CLIENT_OBJ)
 	$(CXX) $^ -o $@ $(LDFLAGS)
 
+main.o: main.cpp
+	$(COMPILE)
+
 define compile_rule
 $(1)/%.o: $(1)/%.cpp
 	$$(COMPILE)
@@ -57,7 +60,7 @@ clean:
 install_client:
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -m 0755 -s $(TARGET_CLIENT) $(DESTDIR)$(PREFIX)/bin/tun0
-	install -m 0755 client/tun.sh $(DESTDIR)$(PREFIX)/bin/tun
+	install -m 0755 client.sh $(DESTDIR)$(PREFIX)/bin/tun
 
 uninstall: uninstall_client
 

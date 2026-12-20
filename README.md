@@ -89,7 +89,7 @@ Copy the same keys file to both client and server.
 
 ## Usage
 
-Before running, edit the variables in `client/tun.sh` (set `REMOTE_IP`, ports, etc.).
+Before running, edit the variables in `client.sh` (set `REMOTE_IP`, ports, etc.).
 
 ### Start
 
@@ -107,15 +107,16 @@ sudo tun d
 
 ```
 .
-├── client/        # Client entry point and shell scripts
-├── crypt/         # Encryption/decryption interface
-│   └── aes/       # AES-128-GCM (OpenSSL EVP)
-├── log/           # Syslog logging
-├── poll/          # epoll-based I/O multiplexing
-├── socket/        # UDP socket handling
-├── tun/           # TUN device interface (IFF_NO_PI)
-├── utils/         # Utility functions (IPv4 validation, config, key loading)
-├── configs.h      # Compile-time constants
-├── errors.h       # Error codes and category
-└── types.h        # Common types (TBuffer, TBufferView, TConf)
+├── main.cpp    # Client entry point
+├── client.sh   # Shell script
+├── crypt/      # Encryption/decryption interface
+│   └── aes/    # AES-128-GCM (OpenSSL EVP)
+├── log/        # Syslog logging
+├── poll/       # epoll-based I/O multiplexing
+├── socket/     # UDP socket handling
+├── tun/        # TUN device interface (IFF_NO_PI)
+├── utils/      # Utility functions (IPv4 validation, config, key loading)
+├── configs.h   # Compile-time constants
+├── errors.h    # Error codes and category
+└── types.h     # Common types (TBuffer, TBufferView, TConf)
 ```
