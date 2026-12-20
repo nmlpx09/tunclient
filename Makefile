@@ -10,7 +10,7 @@ TARGET_CLIENT := tunnel
 DIRS := crypt log poll socket tun utils
 
 COMMON_OBJ := \
-	crypt/aes/impl.o \
+	crypt/crypt.o \
 	log/syslog.o \
 	poll/poll.o \
 	socket/socket.o \

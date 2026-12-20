@@ -1,6 +1,5 @@
 #pragma once
 
-#include <crypt/interface.h>
 #include <types.h>
 
 #include <openssl/evp.h>
@@ -12,7 +11,7 @@
 
 namespace NCrypt {
 
-struct TAes : TInterface {
+struct TAes {
 public:
     TAes() = default;
     TAes(const TAes&) = delete;
@@ -21,11 +20,11 @@ public:
     TAes& operator=(TAes&&) = delete;
     ~TAes();
 
-    std::error_code Init(const std::string& key) override;
+    std::error_code Init(const std::string& key);
 
-    TBufferView Encrypt(TBufferView buffer) noexcept override;
+    TBufferView Encrypt(TBufferView buffer) noexcept;
 
-    TBufferView Decrypt(TBufferView buffer) noexcept override;
+    TBufferView Decrypt(TBufferView buffer) noexcept;
 
 private:
     using TCipherCtxPtr = std::unique_ptr<EVP_CIPHER_CTX, decltype(&EVP_CIPHER_CTX_free)>;
@@ -36,5 +35,7 @@ private:
     TBuffer EncBuffer;
     TBuffer DecBuffer;
 };
+
+using TCryptPtr = std::shared_ptr<TAes>;
 
 }

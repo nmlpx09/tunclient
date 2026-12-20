@@ -116,8 +116,7 @@ sudo tun d
 .
 ├── main.cpp    # Client entry point
 ├── client.sh   # Shell script
-├── crypt/      # Encryption/decryption interface
-│   └── aes/    # AES-128-GCM (OpenSSL EVP)
+├── crypt/      # AES-128-GCM encryption/decryption (OpenSSL EVP)
 ├── log/        # Syslog logging
 ├── poll/       # epoll-based I/O multiplexing
 ├── socket/     # UDP socket handling
