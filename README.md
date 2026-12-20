@@ -2,7 +2,7 @@
 
 Userspace client implementation of the encrypted UDP tunnel — the userspace counterpart to the kernel-module implementation in [tundriver](https://github.com/nmlpx09/tundriver).
 
-Where `tundriver` implements the tunnel as a Linux kernel module (`tnet.ko`), this project implements the **client side entirely in userspace**: it creates a virtual TUN network interface and forwards IP traffic through an AES-128-GCM encrypted UDP connection to a remote server. No sessions, no handshakes — stateless and lightweight. No kernel module needs to be built or loaded on the client.
+Where `tundriver` implements the tunnel as a Linux kernel module (`tnet.ko`), this project implements the **client side entirely in userspace**: it creates a virtual TUN network interface and forwards IP traffic through an encrypted UDP connection to a remote server. No sessions, no handshakes — stateless and lightweight. No kernel module needs to be built or loaded on the client.
 
 ## How It Works
 
@@ -25,7 +25,7 @@ Only packets from the configured remote server IP:port are accepted.
 
 ## Features
 
-- AES-128-GCM authenticated encryption with random IV per packet (OpenSSL EVP)
+- Authenticated encryption with random IV per packet (OpenSSL EVP)
 - Authentication tag verifies packet integrity and authenticity
 - TUN device with `IFF_NO_PI` — raw IP packets, no protocol header overhead
 - Linux epoll-based I/O multiplexing
@@ -116,7 +116,7 @@ sudo tun d
 .
 ├── main.cpp    # Client entry point
 ├── client.sh   # Shell script
-├── crypt/      # AES-128-GCM encryption/decryption (OpenSSL EVP)
+├── crypt/      # encryption/decryption (OpenSSL EVP)
 ├── log/        # Syslog logging
 ├── poll/       # epoll-based I/O multiplexing
 ├── socket/     # UDP socket handling
