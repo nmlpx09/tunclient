@@ -1,4 +1,9 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+#
+# tunclient - userspace encrypted UDP tunnel client
+#
+# Copyright (c) 2026 nlmpx09 <nmlpx09@duck.com>
 
 set -exu
 

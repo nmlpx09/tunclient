@@ -124,5 +124,9 @@ sudo tun d
 ├── utils/      # Utility functions (IPv4 validation, config, key loading)
 ├── configs.h   # Compile-time constants
 ├── errors.h    # Error codes and category
-└── types.h     # Common types (TBuffer, TBufferView, TConf)
+├── types.h     # Common types (TBuffer, TBufferView, TConf)
 ```
+
+## License
+
+This project is licensed under the [GNU General Public License v2](LICENSE).
