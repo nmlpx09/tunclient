@@ -34,8 +34,6 @@ enum EErrorCode {
     RemoteIp,
     RemotePort,
     RemotePortConvert,
-    LocalPort,
-    LocalPortConvert,
     MaxReadSize
 };
 
@@ -115,10 +113,6 @@ public:
                 return "export REMOTE_PORT env";
             case RemotePortConvert:
                 return "convert REMOTE_PORT from string";
-            case LocalPort:
-                return "export LOCAL_PORT env";
-            case LocalPortConvert:
-                return "convert LOCAL_PORT from string";
             case MaxReadSize:
                 return "max read size must be less than MAX_DATA_SIZE";
         }

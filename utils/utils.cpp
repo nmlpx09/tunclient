@@ -39,7 +39,7 @@ std::uint32_t GetDstIpFromIpv4Packet(TBufferView buffer) noexcept {
     return val;
 }
 
-std::pair<std::error_code, TConf> GetConf(bool isClient) {
+std::pair<std::error_code, TConf> GetConf() {
     TConf conf;
 
     if (auto* value = std::getenv("TUN_DEVICE"); value != nullptr) {
@@ -69,44 +69,28 @@ std::pair<std::error_code, TConf> GetConf(bool isClient) {
         return {EErrorCode::KeysFile, {}};
     }
 
-    if (isClient) {
-        if (auto* value = std::getenv("REMOTE_IP"); value != nullptr) {
-            std::uint32_t ip;
-            if (auto ret = inet_pton(AF_INET, value, &ip); ret <= 0) {
-                return {EErrorCode::RemoteIp, {}};
-            }
-            conf.RemoteIp = ip;
-        } else {
+    if (auto* value = std::getenv("REMOTE_IP"); value != nullptr) {
+        std::uint32_t ip;
+        if (auto ret = inet_pton(AF_INET, value, &ip); ret <= 0) {
             return {EErrorCode::RemoteIp, {}};
         }
+        conf.RemoteIp = ip;
+    } else {
+        return {EErrorCode::RemoteIp, {}};
+    }
 
-        if (auto* value = std::getenv("REMOTE_PORT"); value != nullptr) {
-            try {
-                if (const auto port = std::stoul(value); port > std::numeric_limits<std::uint16_t>::max() || port == 0) {
-                    return {EErrorCode::RemotePortConvert, {}};
-                } else {
-                    conf.RemotePort = htons(port);
-                }
-            } catch (const std::exception&) {
+    if (auto* value = std::getenv("REMOTE_PORT"); value != nullptr) {
+        try {
+            if (const auto port = std::stoul(value); port > std::numeric_limits<std::uint16_t>::max() || port == 0) {
                 return {EErrorCode::RemotePortConvert, {}};
+            } else {
+                conf.RemotePort = htons(port);
             }
-        } else {
-            return {EErrorCode::RemotePort, {}};
+        } catch (const std::exception&) {
+            return {EErrorCode::RemotePortConvert, {}};
         }
     } else {
-        if (auto* value = std::getenv("LOCAL_PORT"); value != nullptr) {
-            try {
-                if (const auto port = std::stoul(value); port > std::numeric_limits<std::uint16_t>::max() || port == 0) {
-                    return {EErrorCode::LocalPortConvert, {}};
-                } else {
-                    conf.LocalPort = htons(port);
-                }
-            } catch (const std::exception&) {
-                return {EErrorCode::LocalPortConvert, {}};
-            }
-        } else {
-            return {EErrorCode::LocalPort, {}};
-        }
+        return {EErrorCode::RemotePort, {}};
     }
 
     return {{}, std::move(conf)};
