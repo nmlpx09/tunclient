@@ -1,10 +1,12 @@
-# tunnel
+# tunclient
 
-Simple UDP tunnel client with AES-128-GCM encryption. No sessions, no handshakes — stateless and lightweight.
+Userspace client implementation of the encrypted UDP tunnel — the userspace counterpart to the kernel-module implementation in [tundriver](https://github.com/nmlpx09/tundriver).
+
+Where `tundriver` implements the tunnel as a Linux kernel module (`tnet.ko`), this project implements the **client side entirely in userspace**: it creates a virtual TUN network interface and forwards IP traffic through an AES-128-GCM encrypted UDP connection to a remote server. No sessions, no handshakes — stateless and lightweight. No kernel module needs to be built or loaded on the client.
 
 ## How It Works
 
-The client creates a virtual TUN network interface and forwards all IP traffic through an encrypted UDP connection to a remote server. The server NATs outgoing traffic to the internet and relays responses back through the tunnel.
+The client creates a virtual TUN network interface and forwards all IP traffic through an encrypted UDP connection to a remote server (the `tundriver` server). The server NATs outgoing traffic to the internet and relays responses back through the tunnel.
 
 ```
 [ App on Client ] -> [ TUN ] -> [ encrypt (AES-GCM) ] -> [ UDP ] -> [ decrypt ] -> [ TUN ] -> [ Server NAT ] -> Internet
@@ -29,6 +31,7 @@ Only packets from the configured remote server IP:port are accepted.
 - Linux epoll-based I/O multiplexing
 - Non-blocking UDP sockets
 - Stateless — no sessions, handshakes, or connection state
+- Pure userspace — no kernel module required on the client
 - C++23 with `-O3` release builds
 - Installable on Linux
 
@@ -85,7 +88,7 @@ Generate with OpenSSL:
 openssl rand -base64 16 > /etc/tunnel/keys
 ```
 
-Copy the same keys file to both client and server.
+Use the same key on the client and the server.
 
 ## Usage
 
