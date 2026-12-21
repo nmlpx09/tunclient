@@ -80,6 +80,11 @@ std::error_code TSocket::Init(
         return EErrorCode::SocketConfig;
     }
 
+    const auto fwmark = FWMARK;
+    if (auto ret = setsockopt(Fd, SOL_SOCKET, SO_MARK, &fwmark, sizeof(fwmark)); ret < 0) {
+        return EErrorCode::SocketConfig;
+    }
+
     return {};
 }
 

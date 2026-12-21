@@ -14,10 +14,17 @@ TUN_DEVICE=tun0
 TUN_IP=10.0.3.2
 TUN_MTU=1444
 
+TUN_TABLE=51821
+TUN_FWMARK=0x6e74
+
 BIN_NAME=tun0
 PID_FILE=/run/$BIN_NAME.pid
 
 KEYS_FILE=/etc/tunnel/keys
+
+function get_lan_subnets {
+    ip -o route show scope link | awk -v tundev="$TUN_DEVICE" '$3 != "lo" && $3 != tundev {print $1}'
+}
 
 function check_sudo {
     if [ $EUID -ne 0 ]; then
@@ -37,13 +44,20 @@ function add_rules {
     ip link set dev $TUN_DEVICE mtu $TUN_MTU
     ip link set dev $TUN_DEVICE up
 
-    ip route add $REMOTE_IP `ip route | grep '^default' | cut -d ' ' -f 2-`
-    ip route add 128.0.0.0/1 dev $TUN_DEVICE
-    ip route add 0.0.0.0/1 dev $TUN_DEVICE
+    for subnet in $(get_lan_subnets); do
+        ip rule add to "$subnet" table main priority 100 || :
+    done
+
+    ip route add default dev "$TUN_DEVICE" table "$TUN_TABLE" || return 1
+    ip rule add not fwmark "$TUN_FWMARK" table "$TUN_TABLE" priority 200 || return 1
 }
 
 function remove_rules {
-    ip route del $REMOTE_IP
+    ip rule del not fwmark "$TUN_FWMARK" table "$TUN_TABLE" priority 200 || :
+    ip route del default dev "$TUN_DEVICE" table "$TUN_TABLE" || :
+    for subnet in $(get_lan_subnets); do
+        ip rule del to "$subnet" table main priority 100 || :
+    done
     ip link delete $TUN_DEVICE
 }
 
@@ -56,6 +70,8 @@ function check_vars {
     [[ -z $TUN_IP ]]       && empty_vars+=(TUN_IP)
     [[ -z $TUN_MTU ]]      && empty_vars+=(TUN_MTU)
     [[ -z $KEYS_FILE ]]    && empty_vars+=(KEYS_FILE)
+    [[ -z $TUN_TABLE ]]    && empty_vars+=(TUN_TABLE)
+    [[ -z $TUN_FWMARK ]]   && empty_vars+=(TUN_FWMARK)
 
     if [[ ${#empty_vars[@]} -gt 0 ]]; then
         echo "empty vars: ${empty_vars[*]}"
