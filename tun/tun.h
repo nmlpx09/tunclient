@@ -27,7 +27,7 @@ public:
     TTun& operator=(TTun&&) = delete;
     ~TTun();
 
-    std::error_code Init(const std::string& deviceName);
+    std::error_code Init(const std::string& deviceName) noexcept;
     std::int32_t GetFd() const;
 
     std::error_code Write(TBufferView buffer) const noexcept;

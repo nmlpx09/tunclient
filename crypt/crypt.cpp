@@ -121,7 +121,7 @@ TBufferView TAes::Decrypt(TBufferView buffer) noexcept {
         return {};
     }
 
-    auto* tag = buffer.data() +  GCM_IV_SIZE;
+    auto* tag = buffer.data() + GCM_IV_SIZE;
 
     if (EVP_CIPHER_CTX_ctrl(DecCtx.get(), EVP_CTRL_GCM_SET_TAG, GCM_TAG_SIZE, tag) != 1) {
         return {};

@@ -65,7 +65,6 @@ std::pair<std::error_code, TConf> GetConf() {
         if (tunMtu > MAX_TUN_MTU_SIZE || tunMtu == 0) {
             return {EErrorCode::TunMtuMaxSize, {}};
         }
-        conf.TunMtu = tunMtu;
     } else {
         return {EErrorCode::TunMtu, {}};
     }

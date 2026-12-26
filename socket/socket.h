@@ -34,7 +34,7 @@ public:
     TSocket& operator=(TSocket&&) = delete;
     ~TSocket();
 
-    std::error_code Init(std::uint32_t localIp, std::uint16_t localPort);
+    std::error_code Init(std::uint32_t localIp, std::uint16_t localPort) noexcept;
     std::int32_t GetFd() const;
 
     std::error_code Write(

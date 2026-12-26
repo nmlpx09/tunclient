@@ -30,7 +30,7 @@ TTun::~TTun() {
 TTun::TTun(std::size_t maxReadSize)
 : MaxReadSize(maxReadSize) {}
 
-std::error_code TTun::Init(const std::string& deviceName) {
+std::error_code TTun::Init(const std::string& deviceName) noexcept {
     if (Fd >= 0) {
         return {};
     }

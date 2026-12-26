@@ -32,7 +32,7 @@ TSocket::TSocket(std::size_t maxReadSize)
 std::error_code TSocket::Init(
     std::uint32_t localIp,
     std::uint16_t localPort
-) {
+) noexcept {
     if (Fd >= 0) {
         return {};
     }

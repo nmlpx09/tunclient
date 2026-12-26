@@ -51,9 +51,14 @@ void tx(
             if (buffer.empty()) {
                 break;
             } else if (!NUtils::ValidIpv4Packet(buffer)) {
+                log->LogError("not valid ipv4 packet");
                 continue;
             }
             const auto encrBuffer = crypt->Encrypt(buffer);
+            if (encrBuffer.empty()) {
+                log->LogError("encrypt error");
+                continue;
+            }
             if (auto ec = socket->Write(encrBuffer, conf.RemoteIp, conf.RemotePort); ec) {
                 log->LogErrorCode(ec);
             }
@@ -90,7 +95,13 @@ void rx(
                 continue;
             }
             const auto decrBuffer = crypt->Decrypt(buffer);
+            if (decrBuffer.empty()) {
+                log->LogError("decrypt error");
+                continue;
+
+            }
             if (!NUtils::ValidIpv4Packet(decrBuffer)) {
+                log->LogError("not valid ipv4 packet");
                 continue;
             }
             if (auto ec = tun->Write(decrBuffer); ec) {
@@ -119,7 +130,7 @@ int main() {
 
         const auto socket = std::make_shared<NSocket::TSocket>(MAX_DATA_SIZE);
 
-        if (auto ec = socket->Init(conf.LocalIp, conf.LocalPort); ec) {
+        if (auto ec = socket->Init(0, 0); ec) {
             log->LogErrorCode(ec);
             return 3;
         }
