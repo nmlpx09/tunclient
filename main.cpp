@@ -49,7 +49,7 @@ void tx(
             }
             const auto buffer = result.value();
             if (buffer.empty()) {
-                break;
+                continue;
             } else if (!NUtils::ValidIpv4Packet(buffer)) {
                 log->LogError("not valid ipv4 packet");
                 continue;
@@ -90,7 +90,7 @@ void rx(
             }
             const auto [buffer, ip, port] = result.value();
             if (buffer.empty()) {
-                break;
+                continue;
             } else if (conf.RemoteIp != ip || conf.RemotePort != port) {
                 continue;
             }
