@@ -35,22 +35,19 @@ std::error_code TAes::Init(const std::string& key) {
     }
 
     std::array<std::uint8_t, GCM_KEY_SIZE> aesKey{};
-    std::array<std::uint8_t, EVP_MAX_MD_SIZE> digest{};
-    unsigned int digestLen = 0;
+    unsigned int aesKeyLen = 0;
 
-    if (EVP_Digest(key.data(), key.size(), digest.data(), &digestLen, EVP_sha256(), nullptr) != 1) {
+    if (EVP_Digest(key.data(), key.size(), aesKey.data(), &aesKeyLen, EVP_sha256(), nullptr) != 1) {
         return EErrorCode::InitKey;
     }
 
-    std::memcpy(aesKey.data(), digest.data(), GCM_KEY_SIZE);
-    std::fill(digest.begin(), digest.end(), 0);
 
-    if (EVP_EncryptInit_ex(EncCtx.get(), EVP_aes_128_gcm(), nullptr, aesKey.data(), nullptr) != 1) {
+    if (EVP_EncryptInit_ex(EncCtx.get(), EVP_chacha20_poly1305(), nullptr, aesKey.data(), nullptr) != 1) {
         std::fill(aesKey.begin(), aesKey.end(), 0);
         return EErrorCode::InitEncrypt;
     }
 
-    if (EVP_DecryptInit_ex(DecCtx.get(), EVP_aes_128_gcm(), nullptr, aesKey.data(), nullptr) != 1) {
+    if (EVP_DecryptInit_ex(DecCtx.get(), EVP_chacha20_poly1305(), nullptr, aesKey.data(), nullptr) != 1) {
         std::fill(aesKey.begin(), aesKey.end(), 0);
         return EErrorCode::InitDecrypt;
     }
@@ -93,7 +90,7 @@ TBufferView TAes::Encrypt(TBufferView buffer) noexcept {
 
     const std::int32_t ciphertextLen = sizeEnc + sizeEncFinal;
 
-    if (EVP_CIPHER_CTX_ctrl(EncCtx.get(), EVP_CTRL_GCM_GET_TAG, GCM_TAG_SIZE, EncBuffer.data() + GCM_IV_SIZE) != 1) {
+    if (EVP_CIPHER_CTX_ctrl(EncCtx.get(), EVP_CTRL_AEAD_GET_TAG, GCM_TAG_SIZE, EncBuffer.data() + GCM_IV_SIZE) != 1) {
         return {};
     }
 
@@ -123,7 +120,7 @@ TBufferView TAes::Decrypt(TBufferView buffer) noexcept {
 
     auto* tag = buffer.data() + GCM_IV_SIZE;
 
-    if (EVP_CIPHER_CTX_ctrl(DecCtx.get(), EVP_CTRL_GCM_SET_TAG, GCM_TAG_SIZE, tag) != 1) {
+    if (EVP_CIPHER_CTX_ctrl(DecCtx.get(), EVP_CTRL_AEAD_SET_TAG, GCM_TAG_SIZE, tag) != 1) {
         return {};
     }
 
