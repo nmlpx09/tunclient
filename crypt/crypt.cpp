@@ -19,7 +19,7 @@
 
 namespace NCrypt {
 
-TAes::~TAes() {
+TCrypt::~TCrypt() {
     if (EncCtx) {
         EVP_CIPHER_CTX_reset(EncCtx.get());
     }
@@ -29,7 +29,7 @@ TAes::~TAes() {
     }
 }
 
-std::error_code TAes::Init(const std::string& key) {
+std::error_code TCrypt::Init(const std::string& key) {
     if (key.empty()) {
         return EErrorCode::KeySize;
     }
@@ -57,7 +57,7 @@ std::error_code TAes::Init(const std::string& key) {
     return {};
 }
 
-TBufferView TAes::Encrypt(TBufferView buffer) noexcept {
+TBufferView TCrypt::Encrypt(TBufferView buffer) noexcept {
     if (!EncCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
         return {};
     }
@@ -103,7 +103,7 @@ TBufferView TAes::Encrypt(TBufferView buffer) noexcept {
     return {EncBuffer.begin(), totalLen};
 }
 
-TBufferView TAes::Decrypt(TBufferView buffer) noexcept {
+TBufferView TCrypt::Decrypt(TBufferView buffer) noexcept {
     if (!DecCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
         return {};
     }

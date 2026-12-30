@@ -159,7 +159,7 @@ int main() {
             return 7;
         }
 
-        const NCrypt::TCryptPtr crypt = std::make_shared<NCrypt::TAes>();
+        const NCrypt::TCryptPtr crypt = std::make_shared<NCrypt::TCrypt>();
 
         const auto key = NUtils::LoadKey(conf.KeysFile);
 

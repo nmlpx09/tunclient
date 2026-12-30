@@ -18,14 +18,14 @@
 
 namespace NCrypt {
 
-struct TAes {
+struct TCrypt {
 public:
-    TAes() = default;
-    TAes(const TAes&) = delete;
-    TAes(TAes&&) = delete;
-    TAes& operator=(const TAes&) = delete;
-    TAes& operator=(TAes&&) = delete;
-    ~TAes();
+    TCrypt() = default;
+    TCrypt(const TCrypt&) = delete;
+    TCrypt(TCrypt&&) = delete;
+    TCrypt& operator=(const TCrypt&) = delete;
+    TCrypt& operator=(TCrypt&&) = delete;
+    ~TCrypt();
 
     std::error_code Init(const std::string& key);
 
@@ -43,6 +43,6 @@ private:
     TBuffer DecBuffer;
 };
 
-using TCryptPtr = std::shared_ptr<TAes>;
+using TCryptPtr = std::shared_ptr<TCrypt>;
 
 }
