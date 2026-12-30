@@ -9,10 +9,10 @@ Where `tundriver` implements the tunnel as a Linux kernel module (`tnet.ko`), th
 The client creates a virtual TUN network interface and forwards all IP traffic through an encrypted UDP connection to a remote server (the `tundriver` server). The server NATs outgoing traffic to the internet and relays responses back through the tunnel.
 
 ```
-[ App on Client ] -> [ TUN ] -> [ encrypt (AES-GCM) ] -> [ UDP ] -> [ decrypt ] -> [ TUN ] -> [ Server NAT ] -> Internet
-                                                                                                          ^
-                                                                                                          |
-[ App on Client ] <- [ TUN ] <- [ decrypt (AES-GCM) ] <- [ UDP ] <- [ encrypt ] <- [ TUN ] <- [ Server NAT ] <- Internet
+[ App on Client ] -> [ TUN ] -> [ encrypt (ChaCha20-Poly1305) ] -> [ UDP ] -> [ decrypt ] -> [ TUN ] -> [ Server NAT ] -> Internet
+                                                                                                                    ^
+                                                                                                                    |
+[ App on Client ] <- [ TUN ] <- [ decrypt (ChaCha20-Poly1305) ] <- [ UDP ] <- [ encrypt ] <- [ TUN ] <- [ Server NAT ] <- Internet
 ```
 
 Each encrypted packet format: `[IV(12)][tag(16)][ciphertext]`
@@ -76,9 +76,9 @@ All configuration is done via environment variables:
 
 ### Keys File
 
-The keys file must contain the shared passphrase on the first line. The AES-128
-key is derived from it as `SHA256(passphrase)[0:16]`, matching the `tundriver`
-server, so the same string is used on both sides:
+The keys file must contain the shared passphrase on the first line. The 256-bit
+ChaCha20 key is derived from it as `SHA256(passphrase)` (the full 32-byte digest),
+matching the `tundriver` server, so the same string is used on both sides:
 
 ```
 <passphrase>
