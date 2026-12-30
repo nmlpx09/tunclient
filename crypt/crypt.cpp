@@ -20,12 +20,8 @@
 namespace NCrypt {
 
 TCrypt::~TCrypt() {
-    if (EncCtx) {
-        EVP_CIPHER_CTX_reset(EncCtx.get());
-    }
-
-    if (DecCtx) {
-        EVP_CIPHER_CTX_reset(DecCtx.get());
+    if (CryptCtx) {
+        EVP_CIPHER_CTX_reset(CryptCtx.get());
     }
 }
 
@@ -42,14 +38,9 @@ std::error_code TCrypt::Init(const std::string& key) {
     }
 
 
-    if (EVP_EncryptInit_ex(EncCtx.get(), EVP_chacha20_poly1305(), nullptr, aesKey.data(), nullptr) != 1) {
+    if (EVP_EncryptInit_ex(CryptCtx.get(), EVP_chacha20_poly1305(), nullptr, aesKey.data(), nullptr) != 1) {
         std::fill(aesKey.begin(), aesKey.end(), 0);
         return EErrorCode::InitEncrypt;
-    }
-
-    if (EVP_DecryptInit_ex(DecCtx.get(), EVP_chacha20_poly1305(), nullptr, aesKey.data(), nullptr) != 1) {
-        std::fill(aesKey.begin(), aesKey.end(), 0);
-        return EErrorCode::InitDecrypt;
     }
 
     std::fill(aesKey.begin(), aesKey.end(), 0);
@@ -58,39 +49,39 @@ std::error_code TCrypt::Init(const std::string& key) {
 }
 
 TBufferView TCrypt::Encrypt(TBufferView buffer) noexcept {
-    if (!EncCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
+    if (!CryptCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
         return {};
     }
 
-    if (buffer.size() + GCM_OVERHEAD > EncBuffer.size()) {
+    if (buffer.size() + GCM_OVERHEAD > Buffer.size()) {
         return {};
     }
 
-    auto* iv = EncBuffer.data();
+    auto* iv = Buffer.data();
 
     if (RAND_bytes(iv, GCM_IV_SIZE) != 1) {
         return {};
     }
 
-    if (EVP_EncryptInit_ex(EncCtx.get(), nullptr, nullptr, nullptr, iv) != 1) {
+    if (EVP_EncryptInit_ex(CryptCtx.get(), nullptr, nullptr, nullptr, iv) != 1) {
         return {};
     }
 
-    auto* ciphertext = EncBuffer.data() + GCM_OVERHEAD;
+    auto* ciphertext = Buffer.data() + GCM_OVERHEAD;
 
     std::int32_t sizeEnc = 0;
-    if (EVP_EncryptUpdate(EncCtx.get(), ciphertext, &sizeEnc, buffer.data(), buffer.size()) != 1) {
+    if (EVP_EncryptUpdate(CryptCtx.get(), ciphertext, &sizeEnc, buffer.data(), buffer.size()) != 1) {
         return {};
     }
 
     std::int32_t sizeEncFinal = 0;
-    if (EVP_EncryptFinal_ex(EncCtx.get(), ciphertext + sizeEnc, &sizeEncFinal) != 1) {
+    if (EVP_EncryptFinal_ex(CryptCtx.get(), ciphertext + sizeEnc, &sizeEncFinal) != 1) {
         return {};
     }
 
     const std::int32_t ciphertextLen = sizeEnc + sizeEncFinal;
 
-    if (EVP_CIPHER_CTX_ctrl(EncCtx.get(), EVP_CTRL_AEAD_GET_TAG, GCM_TAG_SIZE, EncBuffer.data() + GCM_IV_SIZE) != 1) {
+    if (EVP_CIPHER_CTX_ctrl(CryptCtx.get(), EVP_CTRL_AEAD_GET_TAG, GCM_TAG_SIZE, Buffer.data() + GCM_IV_SIZE) != 1) {
         return {};
     }
 
@@ -100,27 +91,27 @@ TBufferView TCrypt::Encrypt(TBufferView buffer) noexcept {
 
     const std::size_t totalLen = ciphertextLen + GCM_OVERHEAD;
 
-    return {EncBuffer.begin(), totalLen};
+    return {Buffer.begin(), totalLen};
 }
 
 TBufferView TCrypt::Decrypt(TBufferView buffer) noexcept {
-    if (!DecCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
+    if (!CryptCtx || buffer.empty() || !std::in_range<std::int32_t>(buffer.size())) {
         return {};
     }
 
-    if (buffer.size() <= GCM_OVERHEAD || buffer.size() > DecBuffer.size() + GCM_OVERHEAD) {
+    if (buffer.size() <= GCM_OVERHEAD || buffer.size() > Buffer.size() + GCM_OVERHEAD) {
         return {};
     }
 
     const auto* iv = buffer.data();
 
-    if (EVP_DecryptInit_ex(DecCtx.get(), nullptr, nullptr, nullptr, iv) != 1) {
+    if (EVP_DecryptInit_ex(CryptCtx.get(), nullptr, nullptr, nullptr, iv) != 1) {
         return {};
     }
 
     auto* tag = buffer.data() + GCM_IV_SIZE;
 
-    if (EVP_CIPHER_CTX_ctrl(DecCtx.get(), EVP_CTRL_AEAD_SET_TAG, GCM_TAG_SIZE, tag) != 1) {
+    if (EVP_CIPHER_CTX_ctrl(CryptCtx.get(), EVP_CTRL_AEAD_SET_TAG, GCM_TAG_SIZE, tag) != 1) {
         return {};
     }
 
@@ -128,12 +119,12 @@ TBufferView TCrypt::Decrypt(TBufferView buffer) noexcept {
     const std::int32_t ciphertextLen = buffer.size() - GCM_OVERHEAD;
 
     std::int32_t sizeDec = 0;
-    if (EVP_DecryptUpdate(DecCtx.get(), DecBuffer.data(), &sizeDec, ciphertext, ciphertextLen) != 1) {
+    if (EVP_DecryptUpdate(CryptCtx.get(), Buffer.data(), &sizeDec, ciphertext, ciphertextLen) != 1) {
         return {};
     }
 
     std::int32_t sizeDecFinal = 0;
-    if (EVP_DecryptFinal_ex(DecCtx.get(), DecBuffer.data() + sizeDec, &sizeDecFinal) != 1) {
+    if (EVP_DecryptFinal_ex(CryptCtx.get(), Buffer.data() + sizeDec, &sizeDecFinal) != 1) {
         return {};
     }
 
@@ -143,7 +134,7 @@ TBufferView TCrypt::Decrypt(TBufferView buffer) noexcept {
 
     const std::size_t totalLen = sizeDec + sizeDecFinal;
 
-    return {DecBuffer.begin(), totalLen};
+    return {Buffer.begin(), totalLen};
 }
 
 }

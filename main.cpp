@@ -136,7 +136,7 @@ int main() {
             return 3;
         }
 
-        const auto pollTun = std::make_shared<NPoll::TPoll>(MAX_POLL_TIMEOUT_MS);
+        auto pollTun = std::make_unique<NPoll::TPoll>(MAX_POLL_TIMEOUT_MS);
 
         if (auto ec = pollTun->Init(); ec) {
             log->LogErrorCode(ec);
@@ -148,7 +148,7 @@ int main() {
             return 5;
         }
 
-        const auto pollSocket = std::make_shared<NPoll::TPoll>(MAX_POLL_TIMEOUT_MS);
+        auto pollSocket = std::make_unique<NPoll::TPoll>(MAX_POLL_TIMEOUT_MS);
 
         if (auto ec = pollSocket->Init(); ec) {
             log->LogErrorCode(ec);
@@ -160,8 +160,6 @@ int main() {
             return 7;
         }
 
-        const NCrypt::TCryptPtr crypt = std::make_shared<NCrypt::TCrypt>();
-
         auto key = NUtils::LoadKey(conf.KeysFile);
 
         if (!key) {
@@ -169,17 +167,26 @@ int main() {
             return 8;
         }
 
-        if (auto ec = crypt->Init(key.value()); ec) {
+        NCrypt::TCryptPtr encrypt = std::make_unique<NCrypt::TCrypt>();
+
+        if (auto ec = encrypt->Init(key.value()); ec) {
             log->LogErrorCode(ec);
             return 9;
+        }
+
+        NCrypt::TCryptPtr decrypt = std::make_unique<NCrypt::TCrypt>();
+
+        if (auto ec = decrypt->Init(key.value()); ec) {
+            log->LogErrorCode(ec);
+            return 10;
         }
 
         std::fill(key->begin(), key->end(), 0);
 
         signal(SIGINT, SignalHandler);
 
-        std::thread tTx(tx, log, pollTun, tun, socket, crypt, conf);
-        std::thread tRx(rx, log, pollSocket, tun, socket, crypt, conf);
+        std::thread tTx(tx, log, std::move(pollTun), tun, socket, std::move(encrypt), conf);
+        std::thread tRx(rx, log, std::move(pollSocket), tun, socket, std::move(decrypt), conf);
 
         log->LogInfo("run client");
 
@@ -189,6 +196,6 @@ int main() {
         log->LogInfo("stop client");
     } catch(const std::exception& exc) {
         log->LogError(exc.what());
-        return 10;
+        return 11;
     }
 }

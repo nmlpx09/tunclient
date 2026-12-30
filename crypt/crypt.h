@@ -36,13 +36,11 @@ public:
 private:
     using TCipherCtxPtr = std::unique_ptr<EVP_CIPHER_CTX, decltype(&EVP_CIPHER_CTX_free)>;
 
-    TCipherCtxPtr EncCtx = TCipherCtxPtr{EVP_CIPHER_CTX_new(), &EVP_CIPHER_CTX_free};
-    TCipherCtxPtr DecCtx = TCipherCtxPtr{EVP_CIPHER_CTX_new(), &EVP_CIPHER_CTX_free};
+    TCipherCtxPtr CryptCtx = TCipherCtxPtr{EVP_CIPHER_CTX_new(), &EVP_CIPHER_CTX_free};
 
-    TBuffer EncBuffer;
-    TBuffer DecBuffer;
+    TBuffer Buffer;
 };
 
-using TCryptPtr = std::shared_ptr<TCrypt>;
+using TCryptPtr = std::unique_ptr<TCrypt>;
 
 }

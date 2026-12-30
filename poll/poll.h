@@ -40,6 +40,6 @@ private:
     std::int32_t RegFd = -1;
 };
 
-using TPollPtr = std::shared_ptr<TPoll>;
+using TPollPtr = std::unique_ptr<TPoll>;
 
 }
