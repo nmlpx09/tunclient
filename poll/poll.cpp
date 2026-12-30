@@ -42,7 +42,7 @@ std::error_code TPoll::RegisterFd(std::int32_t fd) noexcept {
         return EErrorCode::EpollInit;
     }
 
-    if (RegFds >= 0) {
+    if (RegFd >= 0) {
         return {};
     }
 
@@ -56,7 +56,7 @@ std::error_code TPoll::RegisterFd(std::int32_t fd) noexcept {
         return EErrorCode::EpollAdd;
     }
 
-    RegFds = fd;
+    RegFd = fd;
 
     return {};
 }
@@ -79,7 +79,7 @@ std::expected<bool, std::error_code> TPoll::Wait() noexcept {
         return std::unexpected(EErrorCode::EpollExit);
     }
 
-    if (RegFds == fd && (events & EPOLLIN)) {
+    if (RegFd == fd && (events & EPOLLIN)) {
         return true;
     }
 

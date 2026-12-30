@@ -13,6 +13,7 @@
 #include <tun/tun.h>
 #include <utils/utils.h>
 
+#include <algorithm>
 #include <csignal>
 #include <memory>
 #include <thread>
@@ -161,7 +162,7 @@ int main() {
 
         const NCrypt::TCryptPtr crypt = std::make_shared<NCrypt::TCrypt>();
 
-        const auto key = NUtils::LoadKey(conf.KeysFile);
+        auto key = NUtils::LoadKey(conf.KeysFile);
 
         if (!key) {
             log->LogError("failed load key");
@@ -172,6 +173,8 @@ int main() {
             log->LogErrorCode(ec);
             return 9;
         }
+
+        std::fill(key->begin(), key->end(), 0);
 
         signal(SIGINT, SignalHandler);
 

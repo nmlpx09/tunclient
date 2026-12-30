@@ -26,26 +26,6 @@ bool ValidIpv4Packet(TBufferView buffer) noexcept {
     return (buffer[0] & 0xF0) == 0x40;
 }
 
-std::uint32_t GetSrcIpFromIpv4Packet(TBufferView buffer) noexcept {
-    if (buffer.size() < 20) {
-        return 0;
-    }
-
-    std::uint32_t val;
-    std::memcpy(&val, buffer.data() + 12, sizeof(val));
-    return val;
-}
-
-std::uint32_t GetDstIpFromIpv4Packet(TBufferView buffer) noexcept {
-    if (buffer.size() < 20) {
-        return 0;
-    }
-
-    std::uint32_t val;
-    std::memcpy(&val, buffer.data() + 16, sizeof(val));
-    return val;
-}
-
 std::pair<std::error_code, TConf> GetConf() {
     TConf conf;
 

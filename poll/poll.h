@@ -37,7 +37,7 @@ private:
     std::int32_t Fd = -1;
     std::int32_t MaxPollTimeOut = -1;
     epoll_event Event;
-    std::int32_t RegFds = -1;
+    std::int32_t RegFd = -1;
 };
 
 using TPollPtr = std::shared_ptr<TPoll>;

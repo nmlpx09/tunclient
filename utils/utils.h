@@ -20,10 +20,6 @@ namespace NUtils {
 
 bool ValidIpv4Packet(TBufferView buffer) noexcept;
 
-std::uint32_t GetSrcIpFromIpv4Packet(TBufferView buffer) noexcept;
-
-std::uint32_t GetDstIpFromIpv4Packet(TBufferView buffer) noexcept;
-
 std::optional<std::string> LoadKey(const std::string& keysFile);
 
 std::pair<std::error_code, TConf> GetConf();
