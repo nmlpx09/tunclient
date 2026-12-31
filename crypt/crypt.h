@@ -11,7 +11,6 @@
 
 #include <openssl/evp.h>
 
-#include <cstdint>
 #include <memory>
 #include <string>
 #include <system_error>
