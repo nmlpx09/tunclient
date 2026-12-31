@@ -58,6 +58,7 @@ clean:
 	rm -f $(CLIENT_OBJ) $(ALL_DEPS) $(TARGET_CLIENT)
 
 install_client:
+	strip $(TARGET_CLIENT)
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -m 0755 -s $(TARGET_CLIENT) $(DESTDIR)$(PREFIX)/bin/tun0
 	install -m 0755 client.sh $(DESTDIR)$(PREFIX)/bin/tun
