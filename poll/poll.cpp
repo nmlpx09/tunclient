@@ -7,6 +7,7 @@
 
 #include "poll.h"
 
+#include <cerrno>
 #include <unistd.h>
 
 namespace NPoll {
@@ -67,6 +68,13 @@ std::expected<bool, std::error_code> TPoll::Wait() noexcept {
     }
 
     const auto numberFd = epoll_wait(Fd, &Event, 1, MaxPollTimeOut);
+
+    if (numberFd < 0) {
+        if (errno == EINTR) {
+            return false;
+        }
+        return std::unexpected(EErrorCode::EpollExit);
+    }
 
     if (numberFd == 0) {
         return false;
