@@ -93,7 +93,7 @@ std::error_code TTun::Write(TBufferView buffer) const noexcept {
     return {};
 }
 
-std::expected<TBufferView, std::error_code> TTun::Read() noexcept {
+std::expected<std::optional<TBufferView>, std::error_code> TTun::Read() noexcept {
     if (Fd < 0) {
         return std::unexpected(EErrorCode::TunOpen);
     }
@@ -102,13 +102,13 @@ std::expected<TBufferView, std::error_code> TTun::Read() noexcept {
 
     if (readSize < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
-            return {};
+            return std::nullopt;
         }
         return std::unexpected(EErrorCode::TunRead);
     }
 
     if (readSize == 0) {
-        return {};
+        return TBufferView{};
     }
 
     return TBufferView{Buffer.begin(), static_cast<std::size_t>(readSize)};

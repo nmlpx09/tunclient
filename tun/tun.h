@@ -13,6 +13,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 
@@ -32,7 +33,7 @@ public:
 
     std::error_code Write(TBufferView buffer) const noexcept;
 
-    std::expected<TBufferView, std::error_code> Read() noexcept;
+    std::expected<std::optional<TBufferView>, std::error_code> Read() noexcept;
 
 private:
     std::int32_t Fd = -1;

@@ -13,6 +13,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <tuple>
@@ -43,7 +44,7 @@ public:
         std::uint16_t remotePort
     ) const noexcept;
 
-    std::expected<TReadResult, std::error_code> Read() noexcept;
+    std::expected<std::optional<TReadResult>, std::error_code> Read() noexcept;
 
 private:
     std::int32_t Fd = -1;

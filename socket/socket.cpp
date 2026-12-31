@@ -144,7 +144,7 @@ std::error_code TSocket::Write(
     return {};
 }
 
-std::expected<TReadResult, std::error_code> TSocket::Read() noexcept {
+std::expected<std::optional<TReadResult>, std::error_code> TSocket::Read() noexcept {
     if (Fd < 0) {
         return std::unexpected(EErrorCode::SocketOpen);
     }
@@ -176,7 +176,7 @@ std::expected<TReadResult, std::error_code> TSocket::Read() noexcept {
 
     if (readSize < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
-            return TReadResult{{}, 0, 0};
+            return std::nullopt;
         }
         return std::unexpected(EErrorCode::SocketRead);
     }

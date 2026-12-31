@@ -48,7 +48,10 @@ void tx(
                 log->LogErrorCode(result.error());
                 break;
             }
-            const auto buffer = result.value();
+            if (!result.value()) {
+                break;
+            }
+            const auto buffer = result.value().value();
             if (buffer.empty()) {
                 break;
             } else if (!NUtils::ValidIpv4Packet(buffer)) {
@@ -89,9 +92,12 @@ void rx(
                 log->LogErrorCode(result.error());
                 break;
             }
-            const auto [buffer, ip, port] = result.value();
-            if (buffer.empty()) {
+            if (!result.value()) {
                 break;
+            }
+            const auto [buffer, ip, port] = result.value().value();
+            if (buffer.empty()) {
+                continue;
             } else if (conf.RemoteIp != ip || conf.RemotePort != port) {
                 continue;
             }
