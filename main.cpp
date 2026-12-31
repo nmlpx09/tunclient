@@ -193,6 +193,7 @@ int main() {
         std::fill(key->begin(), key->end(), 0);
 
         signal(SIGINT, SignalHandler);
+        signal(SIGTERM, SignalHandler);
 
         std::thread tTx(tx, log, std::move(pollTun), tun, socket, std::move(encrypt), conf);
         std::thread tRx(rx, log, std::move(pollSocket), tun, socket, std::move(decrypt), conf);
