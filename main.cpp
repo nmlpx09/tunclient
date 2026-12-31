@@ -13,17 +13,18 @@
 #include <tun/tun.h>
 #include <utils/utils.h>
 
+#include <atomic>
 #include <algorithm>
 #include <csignal>
 #include <memory>
 #include <thread>
 
 namespace {
-    std::sig_atomic_t signalStatus = 0;
+    std::atomic_int signalStatus = 0;
 }
 
 void SignalHandler(int signal) {
-    signalStatus = signal;
+    signalStatus.store(signal);
 }
 
 void tx(
@@ -34,10 +35,11 @@ void tx(
     NCrypt::TCryptPtr crypt,
     TConf conf
 ) noexcept {
-    while(!signalStatus) {
+    while(!signalStatus.load()) {
         const auto result = poll->Wait();
         if (!result) {
             log->LogError("tun poll exit");
+            signalStatus.store(1);
             break;
         } else if(!result.value()) {
             continue;
@@ -78,10 +80,11 @@ void rx(
     NCrypt::TCryptPtr crypt,
     TConf conf
 ) noexcept {
-    while(!signalStatus) {
+    while(!signalStatus.load()) {
         const auto result = poll->Wait();
         if (!result) {
             log->LogError("socket poll exit");
+            signalStatus.store(1);
             break;
         } else if(!result.value()) {
             continue;
